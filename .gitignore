@@ -1,0 +1,25 @@
+# See https://aka.ms/gitignore for more .gitignore files
+
+# Build results
+bin/
+obj/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# Secrets  
+appsettings.json
+appsettings.*.json
+*.env
+
+# Database
+*.mdf
+*.ldf
+
+# macOS
+.DS_Store
+
+# VS Code
+.vscode/

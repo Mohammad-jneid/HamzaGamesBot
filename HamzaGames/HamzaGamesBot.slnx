@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="../HamzaGamesBusiness/HamzaGamesBusiness.csproj" />
+  <Project Path="../HamzaGamesData/HamzaGamesData.csproj" />
+  <Project Path="HamzaGamesBot.csproj" />
+</Solution>
