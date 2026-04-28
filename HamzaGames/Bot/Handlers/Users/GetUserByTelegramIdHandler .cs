@@ -9,6 +9,7 @@ public class GetUserByTelegramIdHandler : IBotCallbackHandler
 
     public async Task HandleAsync(BotContext context)
     {
+
         var session = await context.StateManager.GetSessionAsync(context.TelegramUserId);
         session.CurrentState = UserState.AwaitingGetUserByID;
         await context.StateManager.SaveSessionAsync(context.TelegramUserId, session);

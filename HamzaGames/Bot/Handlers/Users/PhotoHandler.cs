@@ -26,10 +26,7 @@ public class PhotoHandler : IPhotoHandler
             int transactionId = session.TransactionID;
 
             await _usersService.HandlePhotoMessage(
-                context.ChatId,
-                context.BotClient,
-                context.TelegramUserId,
-                context.Message,
+                context,
                 paymentMethodId,
                 transactionId
             );

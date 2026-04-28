@@ -15,7 +15,7 @@ public class AwaitingToAddOrderToPendingHandler : IStateHandler
 
     public async Task HandleAsync(BotContext context, UserSession session, string messageText)
     {
-        await _ordersService.AddOrderDetails(context.ChatId, context.BotClient, messageText);
+        await _ordersService.AddOrderDetails(context, context.BotClient, messageText);
         await context.StateManager.ClearAsync(context.TelegramUserId);
     }
 }

@@ -16,6 +16,12 @@ public class CallbackRouter
         if (string.IsNullOrWhiteSpace(context.CallbackData))
             return;
 
+        try
+        {
+            await context.BotClient.AnswerCallbackQuery(context.Update.CallbackQuery.Id);
+        }
+        catch { }
+
         var handler = _handlers.FirstOrDefault(h => h.CanHandle(context.CallbackData));
 
         if (handler == null)

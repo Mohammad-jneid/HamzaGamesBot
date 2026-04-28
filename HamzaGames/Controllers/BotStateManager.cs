@@ -3,7 +3,7 @@ using System.Text.Json;
 
 public enum UserState { None, AwaitingGetUserByID ,AwaitingAddPaymentMethods, AwaitingToAddPackage, AwaitingEditPackage,
     AwaitingEditInfoMethods , AwaitingToSendOrderRejectingMessageToUser,AwaitingToDeleteGame, AwaitingToSendTheAmountOfDepositToCheck, AwaitingToSendAmountOfDepositToTransfer,AwaitingToGetPackagesByGameID, AwaitingToDeletePacke
-        , AwaitingAddGame, AwaitingEditGame, AwaitingToSendToAllUser, AwaitingToRenewPaymentMethod,AwaitingToggleGameActive, AwaitingRejectingMessage, AwaitingToAddOrderToPedding
+        , AwaitingAddGame, AwaitingEditGame, AwaitingToVerifyNumber, AwaitingToSendToAllUser, AwaitingToRenewPaymentMethod,AwaitingToggleGameActive, AwaitingRejectingMessage, AwaitingToAddOrderToPedding
 }
 
  
@@ -18,7 +18,7 @@ public class UserSession
 
 public class BotStateManager(IDistributedCache cache)
 {
-    private string GetKey(long TelegramID) => $"user:{TelegramID}";
+    private string GetKey(long TelegramID) => $"bot_session{TelegramID}";
 
     public async Task<UserSession> GetSessionAsync(long TelegramID)
     {

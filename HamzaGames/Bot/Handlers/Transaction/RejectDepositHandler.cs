@@ -30,7 +30,7 @@ public class RejectDepositHandler : IBotCallbackHandler
             return;
         }
 
-        await _transactionsService.RejectDeposit(context.ChatId, context.BotClient, userTelegramId, transactionId);
+        await _transactionsService.RejectDeposit(context.ChatId,context, context.BotClient, userTelegramId, transactionId);
         await context.StateManager.ClearAsync(context.TelegramUserId);
     }
 }

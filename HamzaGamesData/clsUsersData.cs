@@ -19,7 +19,16 @@ namespace HamzaGamesData
                 return result.ToList();
             }
         }
-
+        public static async Task<long[]> Get_AdminsIDs()
+        {
+            using (SqlConnection con = new SqlConnection(clsSettings.ConnectionString))
+            {
+                string query = "select TelegramId from users where role = 1";
+                var result = await con.QueryAsync<long>(query);
+                return result.ToArray();
+            }
+        }
+        
         public  async Task<bool> IsUserExistsAsync(long telegramId)
         {
             using (SqlConnection con = new SqlConnection(clsSettings.ConnectionString))

@@ -16,6 +16,7 @@ public class PaymentSettingsHandler : IBotCallbackHandler
 
     private async Task ShowPaymentSettingsMenu(long chatId, ITelegramBotClient botClient)
     {
+
         string menuText = "💰 إعدادات طرق الدفع:\nاختر خياراً:";
 
         var inlineKeyboard = new InlineKeyboardMarkup(new[]

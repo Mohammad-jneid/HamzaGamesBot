@@ -33,6 +33,6 @@ public class RejectDepositWithNoteHandler : IBotCallbackHandler
         session.UserIDToSendByAdmin = userTelegramId;
         await context.StateManager.SaveSessionAsync(context.TelegramUserId, session);
 
-        await _transactionsService.RejectDeposit(context.ChatId, context.BotClient, userTelegramId, transactionId, true);
+        await _transactionsService.RejectDeposit(context.ChatId, context, context.BotClient, userTelegramId, transactionId, true);
     }
 }

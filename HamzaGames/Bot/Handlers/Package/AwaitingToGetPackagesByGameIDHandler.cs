@@ -15,7 +15,7 @@ public class AwaitingToGetPackagesByGameIDHandler : IStateHandler
 
     public async Task HandleAsync(BotContext context, UserSession session, string messageText)
     {
-        await _packageService.PackagesByGameID(context.ChatId, context.BotClient, messageText);
+        await _packageService.PackagesByGameID(context, context.BotClient, messageText);
         await context.StateManager.ClearAsync(context.TelegramUserId);
     }
 }

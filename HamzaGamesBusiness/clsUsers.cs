@@ -16,6 +16,11 @@ namespace HamzaGamesBusiness
         {
             return await _UsersData.GetAllAsync();
         }
+        public static async Task<long[]> Get_AdminsIDs()
+        {
+            return await clsUsersData.Get_AdminsIDs();
+        }
+        
 
         public   async Task<bool> Deposit(long telegramId, decimal Amount)
         {

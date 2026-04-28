@@ -1,4 +1,5 @@
-﻿using HamzaGamesBot.Services;
+﻿using HamzaGames.Bot;
+using HamzaGamesBot;
 using HamzaGamesBusiness;
 using HamzaGamesData;
 using HamzaGamesData.DTOs;
@@ -331,24 +332,24 @@ namespace HamzaGames.Services
             }
         }
 
-        public  async Task AddOrderDetails(long chatId, ITelegramBotClient botClient, string orderDetailsText)
+        public  async Task AddOrderDetails(BotContext botContext, ITelegramBotClient botClient, string orderDetailsText)
         {
             try
             {
                 // Validate input
                 if (string.IsNullOrWhiteSpace(orderDetailsText))
                 {
-                    await botClient.SendMessage(chatId, "❌ تفاصيل الطلب لا يمكن أن تكون فارغة.");
+                    await botClient.SendMessage(botContext.ChatId, "❌ تفاصيل الطلب لا يمكن أن تكون فارغة.");
                     return;
                 }
 
                 // Get user ID by Telegram ID
-                var User = await _User.GetUserByTelegramIdAsync(chatId);
+                var User = await _User.GetUserByTelegramIdAsync(botContext.ChatId);
 
                 // Check if user was found
                 if (User == null || User.UserId <= 0)
                 {
-                    await botClient.SendMessage(chatId, "❌ المستخدم غير موجود. الرجاء التأكد من التسجيل في النظام.");
+                    await botClient.SendMessage(botContext.ChatId, "❌ المستخدم غير موجود. الرجاء التأكد من التسجيل في النظام.");
                     return;
                 }
 
@@ -358,7 +359,7 @@ namespace HamzaGames.Services
                 // Check if order exists
                 if (order == null)
                 {
-                    await botClient.SendMessage(chatId, "❌ لا يوجد طلب موجود للتحديث.");
+                    await botClient.SendMessage(botContext.ChatId, "❌ لا يوجد طلب موجود للتحديث.");
                     return;
                 }
 
@@ -389,10 +390,10 @@ namespace HamzaGames.Services
                         $"💰 <b>السعر:</b> ${package?.PackagePrice ?? 0}";
 
                     await botClient.SendMessage(
-                        chatId, text,
+                        botContext.ChatId, text,
                         parseMode: ParseMode.Html);
 
-                    decimal Balance = await _User.GetBalance(chatId);
+                    decimal Balance = await _User.GetBalance(botContext.ChatId);
 
                     string adminMessage =
                     $"<b>📦 تم تحديث الطلب 📦</b>\n\n" +
@@ -404,11 +405,11 @@ namespace HamzaGames.Services
                     $"📦 <b>الباقة:</b> {EscapeHtml(package?.PackageName ?? "غير متاح")}\n" +
                     $"📊 <b>الحالة:</b> {EscapeHtml(enOrdersStatus.Pending.ToString())}\n" +
                     $"🕒 <b>وقت التحديث:</b> {DateTime.UtcNow:yyyy-MM-dd HH:mm} UTC\n" +
-                    $"🌐 <b>رقـم الدردشة:</b> <code>{EscapeHtml(chatId.ToString())}</code>";
+                    $"🌐 <b>رقـم الدردشة:</b> <code>{EscapeHtml(botContext.ChatId.ToString())}</code>";
 
 
                     await botClient.SendMessage(
-                        clsGlobal.GroupID, // Hardcoded admin ID
+                        botContext.GroupID, // Hardcoded admin ID
                         adminMessage,
                         parseMode: ParseMode.Html);
 
@@ -419,24 +420,24 @@ namespace HamzaGames.Services
                     {
                     new[]
                     {
-                        Telegram.Bot.Types.ReplyMarkups.InlineKeyboardButton.WithCallbackData("✅ تأكيد",$"ConfirmOrder_{order.OrderId}_{chatId}"),
-                        Telegram.Bot.Types.ReplyMarkups.InlineKeyboardButton.WithCallbackData("رفض",$"RejectOrder_{order.OrderId}_{chatId}")
+                        Telegram.Bot.Types.ReplyMarkups.InlineKeyboardButton.WithCallbackData("✅ تأكيد",$"ConfirmOrder_{order.OrderId}_{botContext.ChatId}"),
+                        Telegram.Bot.Types.ReplyMarkups.InlineKeyboardButton.WithCallbackData("رفض",$"RejectOrder_{order.OrderId}_{botContext.ChatId}")
                     },
                     new[]
                     {
-                         Telegram.Bot.Types.ReplyMarkups.InlineKeyboardButton.WithCallbackData("رفض بدون ملاحظة",$"RejectOrderWithoutNote_{order.OrderId}_{chatId}")
+                         Telegram.Bot.Types.ReplyMarkups.InlineKeyboardButton.WithCallbackData("رفض بدون ملاحظة",$"RejectOrderWithoutNote_{order.OrderId}_{botContext.ChatId}")
                     }
                     });
 
                     await botClient.SendMessage(
-                         clsGlobal.GroupID,
+                         botContext.GroupID,
                         menuText,
                         replyMarkup: inlineKeyboard,
                         parseMode: ParseMode.Html);
                 }
                 else
                 {
-                    await botClient.SendMessage(chatId, "❌ فشل تحديث الطلب. الرجاء المحاولة مرة أخرى.");
+                    await botClient.SendMessage(botContext.ChatId, "❌ فشل تحديث الطلب. الرجاء المحاولة مرة أخرى.");
                 }
             }
             catch (Exception ex)
@@ -446,7 +447,7 @@ namespace HamzaGames.Services
                 Console.Error.WriteLine($"مسار الخطأ: {ex.StackTrace}");
 
                 await botClient.SendMessage(
-                    chatId,
+                    botContext.ChatId,
                     "❌ حدث خطأ أثناء تحديث طلبك. الرجاء الاتصال بالدعم إذا استمرت المشكلة.");
             }
         }

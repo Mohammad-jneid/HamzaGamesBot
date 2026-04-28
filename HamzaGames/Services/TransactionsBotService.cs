@@ -1,10 +1,12 @@
-﻿using HamzaGamesBusiness;
+﻿using HamzaGames.Bot;
+using HamzaGamesBusiness;
 using HamzaGamesData;
 using HamzaGamesData.DTOs;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using nerderies.TelegramBotApi.DTOS;
+using System;
 using System.Text;
 using System.Transactions;
 using Telegram.Bot;
@@ -25,11 +27,18 @@ namespace HamzaGames.Services
             _PaymentMethods = paymentMethods;
         }
 
-        public   async Task RejectingTransactionMessage(long chatId, long UserTelegramID, ITelegramBotClient botClient, string Message)
+        public   async Task RejectingTransactionMessage(long chatId,BotContext context, long UserTelegramID, ITelegramBotClient botClient, string Message)
         {
             string formattedMessage = Message;
-
-             await botClient.SendMessage(
+            if (chatId != context.GroupID)
+            {
+                await botClient.SendMessage(
+                    chatId: chatId,
+                    text: $"Not allowd"
+                );
+                return;
+            }
+            await botClient.SendMessage(
                 chatId: UserTelegramID,
                 text: formattedMessage,
                 parseMode: ParseMode.Html
@@ -43,6 +52,7 @@ namespace HamzaGames.Services
    
         public async Task<int> Deposit(long chatId, ITelegramBotClient botClient, int PaymentID, string Text)
         {
+             
             try
             {
 
@@ -111,8 +121,16 @@ namespace HamzaGames.Services
             }
         }
 
-        public async Task RejectDeposit(long chatId, ITelegramBotClient botClient, long UserTelegramID, string TransactionID, bool RejecrtWithMessage = false)
+        public async Task RejectDeposit(long chatId,BotContext context, ITelegramBotClient botClient, long UserTelegramID, string TransactionID, bool RejecrtWithMessage = false)
         {
+            if (chatId != context.GroupID)
+            {
+                await botClient.SendMessage(
+                    chatId: chatId,
+                    text: $"Not allowd"
+                );
+                return;
+            }
             try
             {
                 if (string.IsNullOrWhiteSpace(TransactionID))
@@ -180,6 +198,15 @@ namespace HamzaGames.Services
 
         public   async Task ListOfTransaction(long chatId, ITelegramBotClient botClient, int LastDays)
         {
+            bool isAdmin = await _User.IsAdminAsync(chatId);
+            if (!isAdmin)
+            {
+                await botClient.SendMessage(
+                    chatId: chatId,
+                    text: $"Not allowd"
+                );
+                return;
+            }
             try
             {
                 List<TransactionDTO> transactions = await _Transaction.GetAllAsync(LastDays);
@@ -254,6 +281,7 @@ namespace HamzaGames.Services
 
         public   async Task ShowInstructionToSendMoney(long chatId, ITelegramBotClient botClient, int paymentId)
         {
+           
             try
             {
                 // Get payment method details
@@ -286,10 +314,17 @@ namespace HamzaGames.Services
             }
         }
 
-        public async Task ConfirmDeposit(long chatId, ITelegramBotClient botClient, string UserTelegramID, string TransactionID)
+        public async Task ConfirmDeposit(long chatId, BotContext context,ITelegramBotClient botClient, string UserTelegramID, string TransactionID)
         {
- 
-                try
+            if (chatId !=  context.GroupID)
+            {
+                await botClient.SendMessage(
+                    chatId: chatId,
+                    text: $"Not allowd"
+                );
+                return;
+            }
+            try
                 {
                 if (string.IsNullOrWhiteSpace(UserTelegramID))
                 {

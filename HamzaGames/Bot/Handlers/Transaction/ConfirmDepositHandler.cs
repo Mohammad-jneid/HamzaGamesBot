@@ -22,7 +22,7 @@ public class ConfirmDepositHandler : IBotCallbackHandler
         string userId = mess[0];
         string transactionId = mess[1];
 
-        await _transactionsService.ConfirmDeposit(context.ChatId, context.BotClient, userId, transactionId);
+        await _transactionsService.ConfirmDeposit(context.ChatId,context, context.BotClient, userId, transactionId);
         await context.StateManager.ClearAsync(context.TelegramUserId);
     }
 }

@@ -109,22 +109,7 @@ namespace HamzaGames.Services
 
             bool IsAdmin = await _User.IsAdminAsync(chatId);
 
-             bool userExists = await _User.IsUserExistsAsync(chatId);
-            if (!userExists)
-            {
-                // Show ONLY verification button, NO menu
-                await botClient.SendMessage(
-                    chatId,
-                    "🔐 **التحقق مطلوب**\n" +
-                    "📱 يرجى مشاركة جهة اتصالك للتحقق انك لست روبوت",
-                    replyMarkup: new InlineKeyboardMarkup(
-                        InlineKeyboardButton.WithCallbackData(
-                            "🔐 التحقق برقم الهاتف",
-                            "request_contact")));
-
-                return; // ⭐ STOP HERE - don't show menu!
-            }
-
+           
             // 2. Send menu with inline keyboard
             string menuText = "مرحباً في بوت Hamza GamePay! 🎮\nاختر خيار:";
 
@@ -162,6 +147,15 @@ namespace HamzaGames.Services
 
         public  async Task ChooseHowManyDaysToListLastTransactions(long chatId, ITelegramBotClient botClient)
         {
+            bool isAdmin = await _User.IsAdminAsync(chatId);
+            if (!isAdmin)
+            {
+                await botClient.SendMessage(
+                    chatId: chatId,
+                    text: $"Not allowd"
+                );
+                return;
+            }
             string menuText = "🛡️ *اختر عدد الأيام لعرض آخر العمليات*";
 
             var inlineKeyboard = new Telegram.Bot.Types.ReplyMarkups.InlineKeyboardMarkup(new[]

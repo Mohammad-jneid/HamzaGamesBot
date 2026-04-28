@@ -11,7 +11,6 @@ using HamzaGamesData;
 
 
 
-
 var builder = WebApplication.CreateBuilder(args);
 
 var token = builder.Configuration["TelegramBot:Token"] ??throw new InvalidOperationException("Token missing.");
@@ -85,13 +84,31 @@ using (var scope = app.Services.CreateScope())
 
      string BaseURL = builder.Configuration["TelegramBot:BaseUrl"];
 
-    var webhookUrl = $"{BaseURL}/api/bot/webhook/{Secret}";
-     
+    var webhookUrl = $"{BaseURL}/api/bot/webhook";
+    await botClient.SetWebhook(
+       url: webhookUrl,
+       secretToken: Secret
+   );
 
-    await botClient.SetWebhook(webhookUrl);
 }
+app.Use(async (context, next) =>
+{
+    try
+    {
+        await next();
+    }
+    catch (Exception ex)
+    {
+        // This catches EVERY error in your Bot, even if you forgot!
+        Console.WriteLine($"--- CRITICAL ERROR --- \n{ex.Message}\n{ex.StackTrace}");
 
+        // On SmarterASP, this usually goes to the 'Log' folder
+        context.Response.StatusCode = 200; // Keep Telegram happy
+        await context.Response.WriteAsync("Error handled globally.");
+    }
+});
 app.UseHttpsRedirection();
+
 app.UseAuthorization();
 app.MapControllers();
 

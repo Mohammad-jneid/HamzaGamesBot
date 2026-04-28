@@ -1,4 +1,6 @@
-﻿using HamzaGamesBot.Services;
+﻿using HamzaGames.Bot;
+using HamzaGames.Controllers;
+using HamzaGamesBot;
 using HamzaGamesBusiness;
 using HamzaGamesData;
 using HamzaGamesData.DTOs;
@@ -68,13 +70,13 @@ namespace HamzaGames
         }
 
 
-        public   async Task PackagesByGameID(long chatId, ITelegramBotClient botClient, string commandText, bool AddOrder = false)
+        public   async Task PackagesByGameID(BotContext botContext, ITelegramBotClient botClient, string commandText, bool AddOrder = false)
         {
             try
             {
                 if (!int.TryParse(commandText.Trim(), out int gameId))
                 {
-                    await botClient.SendMessage(chatId, "❌ معرف اللعبة غير صحيح.");
+                    await botClient.SendMessage(botContext.ChatId, "❌ معرف اللعبة غير صحيح.");
                     return;
                 }
 
@@ -86,7 +88,7 @@ namespace HamzaGames
 
                 if (packages == null || !packages.Any())
                 {
-                    await botClient.SendMessage(chatId, $"❌ لم يتم العثور على باقات للعبة برقم: {gameId}");
+                    await botClient.SendMessage(botContext.ChatId, $"❌ لم يتم العثور على باقات للعبة برقم: {gameId}");
                     return;
                 }
 
@@ -119,7 +121,7 @@ namespace HamzaGames
                     // Order link (if applicable)
                     if (AddOrder)
                     {
-                        string botUsername = clsGlobal.botUsername;
+                        string botUsername = botContext.BotUserName;
                         //string orderLink = $"https://t.me/{botUsername}?start=order_{package.PackageID}";
 
                         string orderLink = $"https://t.me/{botUsername}?start=AddOrderWithPackageID_{package.PackageID}";
@@ -136,7 +138,7 @@ namespace HamzaGames
 
                 messageText += $"📦 عدد الباقات: {count}";
                 await botClient.SendMessage(
-                    chatId: chatId,
+                    chatId: botContext.ChatId,
                     text: messageText, linkPreviewOptions: new LinkPreviewOptions
                     {
                         IsDisabled = true 
@@ -146,7 +148,7 @@ namespace HamzaGames
             }
             catch (Exception ex)
             {
-                await botClient.SendMessage(chatId, $"❌ خطأ: {ex.Message}");
+                await botClient.SendMessage(botContext.ChatId, $"❌ خطأ: {ex.Message}");
             }
         }
 

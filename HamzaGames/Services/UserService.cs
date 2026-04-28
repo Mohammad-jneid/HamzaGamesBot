@@ -27,24 +27,26 @@ namespace HamzaGamesBot.Services
             _Transaction = Transaction;
             _User = user;
         }
-        public async Task ShowStartMenuAsync(Telegram.Bot.Types.Message message, ITelegramBotClient botClient)
+        public async Task ShowStartMenuAsync(BotContext botContext, ITelegramBotClient botClient)
         {
-                long chatId = message.Chat.Id;
+                long chatId = botContext.Message.Chat.Id;
              
             try
             {
 
 
                 bool isAdmin = await _User.IsAdminAsync(chatId);
-
+ 
                 // 1. Register user if not exists
                 bool userExists = await _User.IsUserExistsAsync(chatId);
                 if (!userExists)
                 {
+
+
                     var newUser = new UserCreateDTO
                     {
                         TelegramId = chatId,
-                        Username = message.Chat.Username ?? string.Empty,
+                        Username = botContext.Message.Chat.Username ?? string.Empty,
                     };
 
                     await _User.AddAsync(newUser);
@@ -85,7 +87,7 @@ namespace HamzaGamesBot.Services
             catch (Exception ex)
             {
                 await botClient.SendMessage(
-                  chatId: clsGlobal.GroupID,
+                  chatId: botContext.GroupID,
                   text: ex.Message
               );
             }
@@ -93,6 +95,15 @@ namespace HamzaGamesBot.Services
 
         public async Task SeeUsersAsync(long chatId, ITelegramBotClient botClient)
         {
+            bool isAdmin = await _User.IsAdminAsync(chatId);
+            if (!isAdmin)
+            {
+                await botClient.SendMessage(
+                    chatId: chatId,
+                    text: $"Not allowd"
+                );
+                return;
+            }
             try
             {
                 var users = await _User.GetAllAsync();
@@ -137,7 +148,17 @@ namespace HamzaGamesBot.Services
 
         
         public async Task SendToAllUsers(BotContext Context)
-        { 
+        {
+            bool isAdmin = await _User.IsAdminAsync(Context.ChatId);
+            if (!isAdmin)
+            {
+                await Context.BotClient.SendMessage(
+                    chatId: Context.ChatId,
+                    text: $"Not allowd"
+                );
+                return;
+            }
+
             var users = await _User.GetAllAsync();
             foreach (var user in users)
             {
@@ -157,6 +178,15 @@ namespace HamzaGamesBot.Services
 
         public async Task ShowUserManagementMenuAsync(long chatId, ITelegramBotClient botClient)
         {
+            bool isAdmin = await _User.IsAdminAsync(chatId);
+            if (!isAdmin)
+            {
+                await botClient.SendMessage(
+                    chatId: chatId,
+                    text: $"Not allowd"
+                );
+                return;
+            }
             string menuText = "👥 *لوحة إدارة المستخدمين*\nاختر خياراً:";
 
             var inlineKeyboard = new InlineKeyboardMarkup(new[]
@@ -187,6 +217,15 @@ namespace HamzaGamesBot.Services
     
         public async Task SeeAdminAsync(long chatId, ITelegramBotClient botClient)
         {
+            bool isAdmin = await _User.IsAdminAsync(chatId);
+            if (!isAdmin)
+            {
+                await botClient.SendMessage(
+                    chatId: chatId,
+                    text: $"Not allowd"
+                );
+                return;
+            }
             try
             {
                 var admins = await _User.GetUsersByRoleAsync(true);
@@ -227,13 +266,21 @@ namespace HamzaGamesBot.Services
     
         public async Task UpdateToAdminAsync(long chatId, ITelegramBotClient botClient, long telegramId)
         {
+            bool isAdmin = await _User.IsAdminAsync(chatId);
+            if (!isAdmin)
+            {
+                await botClient.SendMessage(
+                    chatId: chatId,
+                    text: $"Not allowd"
+                );
+                return;
+            }
             await botClient.SendMessage(
                 chatId: chatId,
                 text: "هذه الميزة غير متاحة حالياً"
             );
         }
    
-      
         public async Task ShowUserProfileAsync(long chatId, long telegramUserId, ITelegramBotClient botClient)
         {
             try
@@ -272,23 +319,22 @@ namespace HamzaGamesBot.Services
             }
         }
       
-        public async Task HandlePhotoMessage(long chatId, ITelegramBotClient botClient, long userid,
-            Telegram.Bot.Types.Message message, int PaymentMethodID, int TransactionID)
+        public async Task HandlePhotoMessage(BotContext botContext, int PaymentMethodID, int TransactionID)
         {
             try
             {
-                var photo = message.Photo.Last();
+                var photo = botContext.Message.Photo.Last();
 
                 var keyboard = new InlineKeyboardMarkup(new[]
                 {
                     new[]
                     {
-                        InlineKeyboardButton.WithCallbackData("✅ تأكيد", $"ConfirmDeposit_{chatId}_{TransactionID}"),
-                        InlineKeyboardButton.WithCallbackData("❌ رفض", $"RejectDeposit_{chatId}_{TransactionID}")
+                        InlineKeyboardButton.WithCallbackData("✅ تأكيد", $"ConfirmDeposit_{botContext.ChatId}_{TransactionID}"),
+                        InlineKeyboardButton.WithCallbackData("❌ رفض", $"RejectDeposit_{botContext.ChatId}_{TransactionID}")
                     },
                     new[]
                     {
-                        InlineKeyboardButton.WithCallbackData("📝 رفض مع ملاحظة", $"RejectDepositWithNote_{chatId}_{TransactionID}")
+                        InlineKeyboardButton.WithCallbackData("📝 رفض مع ملاحظة", $"RejectDepositWithNote_{botContext.ChatId}_{TransactionID}")
                     }
                 });
 
@@ -307,7 +353,7 @@ namespace HamzaGamesBot.Services
                     AmountToDollar = TransactionDetails.Amount * PaymentMethod.Price;
                 }
 
-                string Caption = $"📸 لقطة شاشة من المستخدم: <code>{chatId}</code>\n" +
+                string Caption = $"📸 لقطة شاشة من المستخدم: <code>{botContext.ChatId}</code>\n" +
                  $"🕒 وقت اللقطة: {DateTime.Now:yyyy-MM-dd HH:mm:ss}\n" +
                  $"💰 المبلغ: {TransactionDetails.Amount:F2} {PaymentMethod.Name}\n" +
                  $"💵 المبلغ بالدولار: ${AmountToDollar:F2}\n" +
@@ -316,8 +362,8 @@ namespace HamzaGamesBot.Services
                  $"📅 وقت إنشاء المعاملة: {TransactionDetails.CreatedAt:yyyy-MM-dd HH:mm:ss}";
 
 
-                await botClient.SendPhoto(
-                  chatId: clsGlobal.GroupID,
+                await botContext. BotClient.SendPhoto(
+                  chatId: botContext.GroupID,
                   photo: InputFile.FromFileId(photo.FileId),  // ← You forgot this!
                   caption: Caption,
                   parseMode: ParseMode.Html,
@@ -325,8 +371,8 @@ namespace HamzaGamesBot.Services
               );
 
 
-                await botClient.SendMessage(
-                    chatId: chatId,
+                await botContext.BotClient.SendMessage(
+                    chatId: botContext.ChatId,
                     text: "✅ تم استلام لقطة الشاشة بنجاح!\nسيتم مراجعة التحويل من قبل المسؤول."
                 );
 
@@ -340,6 +386,14 @@ namespace HamzaGamesBot.Services
       
         public async Task Get_UserByTelegramID(long chatId, ITelegramBotClient botClient, long telegramId)
         {
+            bool isAdmin = await _User.IsAdminAsync(chatId);
+            if (!isAdmin)
+            {
+                await botClient.SendMessage(
+                    chatId: chatId,
+                    text: $"Not allowd"
+                );return;
+            }
             var user = await _User.GetUserByTelegramIdAsync(telegramId);
 
             if (user == null)
@@ -401,8 +455,6 @@ namespace HamzaGamesBot.Services
           );
 
         }
-
-         
 
     }
 }

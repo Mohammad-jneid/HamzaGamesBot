@@ -2,6 +2,7 @@
 using HamzaGamesBusiness;
 using HamzaGamesData;
 using Microsoft.AspNetCore.Mvc;
+using nerderies.TelegramBotApi.DTOS;
 using System.Reflection.Metadata;
 using System.Text;
 using System.Threading.Tasks;
@@ -15,12 +16,23 @@ namespace HamzaGames.Services
     public class PaymentBotService
     {
         clsPaymentMethods _PaymentMethod;
-        public PaymentBotService(clsPaymentMethods paymentMethods)
+        clsUsers _User;
+        public PaymentBotService(clsPaymentMethods paymentMethods, clsUsers user    )
         {
             _PaymentMethod = paymentMethods;
+            _User = user;
         }
         public   async Task EditPaymentPrice(long chatId, ITelegramBotClient botClient, int PaymentMethodID, string NewPrice)
         {
+            bool isAdmin = await _User.IsAdminAsync(chatId);
+            if (!isAdmin)
+            {
+                await botClient.SendMessage(
+                    chatId: chatId,
+                    text: $"Not allowd"
+                );
+                return;
+            }
             if (!decimal.TryParse(NewPrice, out var newPrice))
             {
 
@@ -101,6 +113,15 @@ namespace HamzaGames.Services
 
         public   async Task ListPaymentMethodsToRenew(long chatId, ITelegramBotClient botClient)
         {
+            bool isAdmin = await _User.IsAdminAsync(chatId);
+            if (!isAdmin)
+            {
+                await botClient.SendMessage(
+                    chatId: chatId,
+                    text: $"Not allowd"
+                );
+                return;
+            }
             try
             {
                 var methods = await _PaymentMethod.GetAllAsync();
@@ -160,8 +181,7 @@ namespace HamzaGames.Services
 
         public   async Task See_Payment_Methods(long chatId, ITelegramBotClient botClient, bool WantToChoose = false)
         {
-
-
+            
             var methods = await _PaymentMethod.GetAllAsync();
 
             if (methods == null || !methods.Any())
@@ -260,6 +280,15 @@ namespace HamzaGames.Services
          
         public   async Task AddPaymentMethod(long chatId, ITelegramBotClient botClient, string commandText)
         {
+            bool isAdmin = await _User.IsAdminAsync(chatId);
+            if (!isAdmin)
+            {
+                await botClient.SendMessage(
+                    chatId: chatId,
+                    text: $"Not allowd"
+                );
+                return;
+            }
             try
             {
                 var parts = commandText.Split('\n', 2);
@@ -306,6 +335,15 @@ namespace HamzaGames.Services
 
         public   async Task ShowAddPaymentMethodInstructions(long chatId, ITelegramBotClient botClient)
         {
+            bool isAdmin = await _User.IsAdminAsync(chatId);
+            if (!isAdmin)
+            {
+                await botClient.SendMessage(
+                    chatId: chatId,
+                    text: $"Not allowd"
+                );
+                return;
+            }
             await botClient.SendMessage(
               chatId: chatId,
               text: "لإضافة طريقة دفع جديدة، أرسل:\n\n" +
@@ -319,6 +357,15 @@ namespace HamzaGames.Services
 
         public async Task EditInfoPayment(BotContext context, int MethodID)
         {
+            bool isAdmin = await _User.IsAdminAsync(context.ChatId);
+            if (!isAdmin)
+            {
+                await context.BotClient.SendMessage(
+                    chatId: context.ChatId,
+                    text: $"Not allowd"
+                );
+                return;
+            }
             try
             {
                 if (!int.TryParse(context.MessageText?.Trim(), out int newAccountInfo))
@@ -373,6 +420,15 @@ namespace HamzaGames.Services
        
         public async Task Edit_Info_Payment(long chatId, ITelegramBotClient botClient)
         {
+            bool isAdmin = await _User.IsAdminAsync(chatId);
+            if (!isAdmin)
+            {
+                await botClient.SendMessage(
+                    chatId: chatId,
+                    text: $"Not allowd"
+                );
+                return;
+            }
             var methods = await _PaymentMethod.GetAllAsync();
 
             if (methods == null || !methods.Any())

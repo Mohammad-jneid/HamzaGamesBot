@@ -2,6 +2,7 @@
 using HamzaGames.Services;
 using HamzaGamesBot.Services;
 using System.Transactions;
+using Telegram.Bot.Types;
 
 public class AwaitingToSendTheAmountOfDepositToCheckHandler : IStateHandler
 {
@@ -15,7 +16,7 @@ public class AwaitingToSendTheAmountOfDepositToCheckHandler : IStateHandler
     public bool CanHandle(UserState state) => state == UserState.AwaitingToSendTheAmountOfDepositToCheck;
 
     public async Task HandleAsync(BotContext context, UserSession session, string messageText)
-    {
+    { 
         session.CurrentState = UserState.AwaitingToSendAmountOfDepositToTransfer;
         int paymentMethodId = session.PaymentMethodID;
 
@@ -25,7 +26,7 @@ public class AwaitingToSendTheAmountOfDepositToCheckHandler : IStateHandler
         {
             session.TransactionID = transactionId;
         }
-
+        else return;
         await context.StateManager.SaveSessionAsync(context.TelegramUserId, session);
     }
 }

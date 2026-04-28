@@ -17,6 +17,6 @@ public class PackagesOfGameWithIDHandler : IBotCallbackHandler
     public async Task HandleAsync(BotContext context)
     {
         string gameId = context.CallbackData.Replace("PackagesOfGameWithID_", "");
-        await _packageService.PackagesByGameID(context.ChatId, context.BotClient, gameId, true);
+        await _packageService.PackagesByGameID(context, context.BotClient, gameId, true);
     }
 }

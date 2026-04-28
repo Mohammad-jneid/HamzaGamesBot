@@ -1,13 +1,16 @@
-﻿using Microsoft.Extensions.Configuration;
+﻿using HamzaGamesBusiness;
+using HamzaGamesData;
+using Microsoft.Extensions.Configuration;
 using System;
 using Telegram.Bot;
 using Telegram.Bot.Types;
 using Telegram.Bot.Types.Enums;
 
-namespace HamzaGamesBot.Services
+namespace HamzaGamesBot
 {
     public static class clsGlobal
     {
+
         public static string EscapeMarkdownV2(string text)
         {
             if (string.IsNullOrEmpty(text)) return "";
@@ -33,7 +36,7 @@ namespace HamzaGamesBot.Services
                        .Replace("!", @"\!");
         }
 
-        public static string botUsername;
-        public static long GroupID; 
+        //public static Task<long[]> Admins_IDs = clsUsers.Get_AdminsIDs();
+         
 } 
 }
